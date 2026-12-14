@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "fps": 25,
+  "loop": true,
+  "audio": "pulse",
+  "font": null,
+  "scenes": {
+    "skyline": {
+      "image": "images/skyline.png",
+      "prompt": "Wide skyline looking past a curved footpath in the foreground. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text.",
+      "evidence": "",
+      "check": "Confirm the subject, name and shape with local sources before use."
+    },
+    "roof": {
+      "image": "images/roof.png",
+      "prompt": "One verified roof corner. Preserve the actual plan and material. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text.",
+      "evidence": "",
+      "check": "Confirm the subject, name and shape with local sources before use."
+    },
+    "weave": {
+      "image": "images/weave.png",
+      "prompt": "A local craft seen close, natural woven rim, visible joints. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text.",
+      "evidence": "",
+      "check": "Confirm the subject, name and shape with local sources before use."
+    },
+    "dish": {
+      "image": "images/dish.png",
+      "prompt": "One identifiable local dish with its genuine garnish and texture. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text.",
+      "evidence": "",
+      "check": "Confirm the subject, name and shape with local sources before use."
+    },
+    "festival": {
+      "image": "images/festival.png",
+      "prompt": "A documented festival object in use, correct season, no invented rituals. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text.",
+      "evidence": "",
+      "check": "Confirm the subject, name and shape with local sources before use."
+    }
+  },
+  "shots": [
+    {
+      "scene": "skyline",
+      "label": "CITY",
+      "frames": 24,
+      "y": 0.29
+    },
+    {
+      "scene": "roof",
+      "label": "ROOFTOPS",
+      "frames": 20,
+      "y": 0.29
+    },
+    {
+      "scene": "weave",
+      "label": "WEAVING",
+      "frames": 16,
+      "y": 0.29
+    },
+    {
+      "scene": "dish",
+      "label": "SUNDAY LUNCH",
+      "frames": 19,
+      "y": 0.29
+    },
+    {
+      "scene": "festival",
+      "label": "FESTIVAL",
+      "frames": 31,
+      "y": 0.29
+    },
+    {
+      "scene": "skyline",
+      "label": "CITY",
+      "frames": 15,
+      "y": 0.29
+    }
+  ]
+}

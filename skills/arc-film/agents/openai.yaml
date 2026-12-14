@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arc Film · 圆弧快切"
+  short_description: "把城市和主题素材剪成圆弧快切短片，检查节拍、字幕与首尾循环"
+  default_prompt: "用 $arc-film 为我的主题设计一支圆弧快切短片，先给分镜和预算。"

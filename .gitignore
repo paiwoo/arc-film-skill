@@ -1,0 +1,27 @@
+# Build only from a clean checkout. Run projects are local working data.
+.work/
+work/
+runs/
+local_data/
+private/
+*task.json
+*.receipt.json
+.env*
+*.log
+*.key
+*.pem
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.DS_Store
+Thumbs.db
+*.wav
+*.aac
+*.m4a
+*.mp3
+*.mp4
+!examples/orbit.mp4
+*.ttf
+*.otf
+*.ttc

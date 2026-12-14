@@ -1,0 +1,14 @@
+{
+  "id": "arc-eight-v1",
+  "instruction": "One editorial photograph, landscape 16:9. A single natural convex edge spans both sides of the frame. Its apex is near (0.50,0.52), ends near y=0.70. Preserve real geometry. Keep a quiet area around the top third for later captions. No lettering or logos.",
+  "cases": [
+    {"id":"dawn", "prompt":"A rolling bank of low mist across a wooded ridge at dawn, pale peach sky, one small hazy sun off centre.", "check":"Layered depth and diffuse sunlight. No orbital horizon or starburst."},
+    {"id":"leaf", "prompt":"Macro view across the curved edge of a fresh mint leaf. Backlit fine hairs, serrated edges and branching veins.", "check":"Veins branch from a central rib. Teeth and fine hairs follow the edge."},
+    {"id":"roof", "prompt":"Raised view of the rounded corner of a rectangular brick courtyard, hand-set slate tiles, a straight rear wing and a visible inner yard.", "check":"The yard stays rectangular. No concentric ring buildings."},
+    {"id":"carving", "prompt":"Upper edge of an aged semicircular wooden fan carved with a single flowering branch, faded dark red pigment and visible grain.", "check":"Connected cuts in real wood. No floating petals or molded plastic."},
+    {"id":"layers", "prompt":"Tight side view of the curved rim of a pale sponge cake cut through to reveal exactly five cake layers divided by four thin cream seams.", "check":"Count five crumb layers, four seams. No extra partitions."},
+    {"id":"egg", "prompt":"A halved smoked egg, tea-brown exterior, firm ivory white and a matte yellow yolk. The cut face is turned toward the viewer.", "check":"A cooked egg is identifiable without its caption. No fruit skin or seeds."},
+    {"id":"bread", "prompt":"A rustic loaf rising out of frame, broken crust and a short torn edge, uneven air pockets, a little flour under window light.", "check":"Irregular porosity and natural crust. No repeated or tiled holes."},
+    {"id":"paper", "prompt":"A close view of the crown of one handmade amber paper lantern against a dark blue sky. Bamboo ribs behind translucent paper are already fully lit.", "check":"One coherent framework and natural overlaps. No invented symbols or ceremony."}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "fps": 25,
+  "loop": true,
+  "audio": "pulse",
+  "font": null,
+  "scenes": {
+    "sleeve": {
+      "image": "images/sleeve.png",
+      "prompt": "A record peeking out of a plain sleeve, rust red wall. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text."
+    },
+    "groove": {
+      "image": "images/groove.png",
+      "prompt": "Macro view along a vinyl edge, fine concentric grooves. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text."
+    },
+    "glass": {
+      "image": "images/glass.png",
+      "prompt": "Circular rim of an amber glass, pale warm window. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text."
+    },
+    "wave": {
+      "image": "images/wave.png",
+      "prompt": "One water ripple crossing a navy surface. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text."
+    },
+    "bell": {
+      "image": "images/bell.png",
+      "prompt": "Profile of the lip of a singing bowl in soft light. Wide 16:9 photograph, convex edge from left to right, top of arc near the middle, clear upper third, no text."
+    }
+  },
+  "shots": [
+    {
+      "scene": "sleeve",
+      "label": "SOUND",
+      "frames": 24,
+      "y": 0.29
+    },
+    {
+      "scene": "groove",
+      "label": "VINYL",
+      "frames": 20,
+      "y": 0.29
+    },
+    {
+      "scene": "glass",
+      "label": "GLASS",
+      "frames": 16,
+      "y": 0.29
+    },
+    {
+      "scene": "wave",
+      "label": "RIPPLE",
+      "frames": 19,
+      "y": 0.29
+    },
+    {
+      "scene": "bell",
+      "label": "BRASS",
+      "frames": 31,
+      "y": 0.29
+    },
+    {
+      "scene": "sleeve",
+      "label": "SOUND",
+      "frames": 15,
+      "y": 0.29
+    }
+  ]
+}
