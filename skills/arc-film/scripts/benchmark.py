@@ -15,6 +15,10 @@ def start(root,model):
     write(root/'attempts.json',dict(suite=prompts['id'],model=model,settings='',attempts=entries))
 
 
+def first_image(attempts):
+    return next((r for r in attempts if r['status']=='done'),None)
+
+
 def summary(root):
     brief=read(BRIEF)
     if read(root/'prompts.json')!=brief:
@@ -53,7 +57,8 @@ def summary(root):
     rows=run['attempts']
     pending=[k for k,g in groups.items() if any(r['status']=='pending' or
              (r['status']=='done' and r['accepted'] is None) for r in g)]
-    first=sum(g[0]['accepted'] is True for g in groups.values())
+    first=sum(bool(r and r['accepted']) for r in map(first_image, groups.values()))
+    first_request=sum(g[0]['accepted'] is True for g in groups.values())
     accepted=sum(any(r['accepted'] is True for r in g) for g in groups.values())
     def total(key):
         if pending or any(r[key] is None for r in rows):
@@ -62,6 +67,7 @@ def summary(root):
     cost=total('usd')
     return dict(model=run['model'],suite=run['suite'],settings=run['settings'],pending=pending,
                 attempts=len(rows),first_pass=first/len(groups) if not pending else None,
+                first_request_pass=first_request/len(groups) if not pending else None,
                 accepted=accepted,total_usd=cost,usd_per_accepted=round(cost/accepted,6) if cost is not None and accepted else None,
                 total_seconds=total('seconds'),cases=groups)
 
@@ -77,11 +83,12 @@ def compare(roots,out):
             y=28+108*i
             if not c:
                 pen.text((8,y+45),key,fill='#f3bf81')
-            if attempts[0]['status']=='done':
-                photo=Image.fromarray(image(local(root,attempts[0]['image'])))
+            first=first_image(attempts)
+            if first:
+                photo=Image.fromarray(image(local(root,first['image'])))
                 board.paste(photo.resize((184,104),Image.Resampling.LANCZOS),(x,y))
             else:
-                pen.text((x+8,y+45),attempts[0]['status'],fill='#aaaaaa')
+                pen.text((x+8,y+45),attempts[-1]['status'],fill='#aaaaaa')
     board.save(out/'first-pass.jpg',quality=94)
     write(out/'metrics.json',reports)
     for n,r in enumerate(reports,1):

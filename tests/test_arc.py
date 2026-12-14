@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 SCRIPTS=Path(__file__).resolve().parents[1]/'skills/arc-film/scripts'
 sys.path.insert(0,str(SCRIPTS))
 import benchmark
-from project import ASSETS, arc, inventory, load, local, new_dir, read, timeline, validate, write
+from project import ASSETS, arc, digest, inventory, load, local, new_dir, read, timeline, validate, write
 from quality import check
 from render import camera, letters, render
 
@@ -45,6 +45,17 @@ class Cases(unittest.TestCase):
         self.spec['shots'][-1]['label']='WRONG'
         with self.assertRaises(ValueError):
             validate(self.spec)
+
+    def test_quote_once_for_shared_source_and_allow_explicit_defaults(self):
+        self.spec['scenes']['groove']['image']='images/./sleeve.png'
+        self.spec['shots'][-1].update(size=78,ink='auto')
+        p=validate(self.spec)
+        plan=inventory(self.root,p,.05)
+        self.assertEqual((len(plan['missing']),plan['estimated_usd_one_try']),(4,.20))
+        self.assertEqual(plan['assets']['groove']['shared_with'],'sleeve')
+        self.assertEqual(len(plan['warnings']),1)
+        self.assertEqual(inventory(self.root,p,0)['estimated_usd_one_try'],0)
+        self.assertIsNone(inventory(self.root,p)['estimated_usd_one_try'])
 
     def test_closed_camera_has_a_constant_velocity(self):
         p=self.spec
@@ -88,6 +99,11 @@ class Cases(unittest.TestCase):
         write(self.root/'attempts.json',log)
         r=benchmark.summary(self.root)
         self.assertEqual((r['accepted'],r['first_pass'],r['usd_per_accepted'],r['total_seconds']),(8,7/8,.225,45))
+        log['attempts'][0].update(status='failed',accepted=None)
+        write(self.root/'attempts.json',log)
+        r=benchmark.summary(self.root)
+        self.assertEqual((r['first_pass'],r['first_request_pass']),(1,7/8))
+        self.assertEqual(benchmark.first_image(r['cases'][retry['case']])['attempt'],2)
         retry['usd']=None
         write(self.root/'attempts.json',log)
         self.assertIsNone(benchmark.summary(self.root)['total_usd'])
@@ -129,9 +145,17 @@ class Cases(unittest.TestCase):
         (self.root/'images').mkdir()
         Image.new('RGB',(320,180),'#482e33').save(self.root/'images/wave.png')
         write(self.root/'film.json',p)
-        stats=render(self.root,load(self.root),640,new_dir(self.root/'out'))
+        out=self.root/'out'
+        p['shots'][0]['label']='雨'
+        with self.assertRaisesRegex(ValueError,'font'):
+            render(self.root,p,640,new_dir(out))
+        self.assertFalse(list(out.iterdir()))
+        stats=render(self.root,load(self.root),640,new_dir(out))
         self.assertEqual(stats['frames'],8)
         self.assertIsNone(stats['audio'])
+        self.assertEqual(stats['project_sha256'],digest(out/'film.json'))
+        write(self.root/'film.json',p)
+        self.assertEqual(read(out/'film.json')['shots'][0]['label'],'')
 
 
 if __name__=='__main__':

@@ -5,16 +5,16 @@ import numpy as np
 from PIL import Image
 from project import RATE, write
 
-# space, air, terrain, highlights, reflected light, satellite x/y/r in frame heights
+# title, duration in frames, curvature radius, five palette values, satellite position/radius
 WORLDS = [
-    ('ORBIT',     '060e22','3468ad','051731','f0b477','78dcf5', (.30,.29,.056)),
-    ('DUST',      '40192a','e88951','6d2218','ffc075','ffd693', (.72,.37,.095)),
-    ('TIDAL',     '0a2938','50cabb','022736','00cba9','daffe2', (.27,.33,.028)),
-    ('FROST',     '748bae','fff4df','435783','e9faff','fffaff', (.68,.24,.092)),
-    ('EMBER',     '170919','d53221','1c0f22','ff6928','ffc472', (.22,.27,.064)),
-    ('VIOLET',    '160d38','8f65b8','230e3c','d983b9','f8d9ec', (.72,.28,.043)),
-    ('AUREOLE',   '0b1721','f4943d','100f19','633943','ffce72', (.50,.505,.215)),
-    ('BLUE HOUR', '06182d','146d93','05131f','6f98b9','cfffff', (.27,.32,.078))]
+    ('ORBIT',     21,2.15,'060e22','3468ad','051731','f0b477','78dcf5', (.30,.29,.056)),
+    ('DUST',      32,2.42,'40192a','e88951','6d2218','ffc075','ffd693', (.72,.37,.095)),
+    ('TIDAL',     25,2.13,'0a2938','50cabb','022736','00cba9','daffe2', (.27,.33,.028)),
+    ('FROST',     19,2.05,'748bae','fff4df','435783','e9faff','fffaff', (.68,.24,.092)),
+    ('EMBER',     13,2.32,'170919','d53221','1c0f22','ff6928','ffc472', (.22,.27,.064)),
+    ('VIOLET',    12,2.18,'160d38','8f65b8','230e3c','d983b9','f8d9ec', (.72,.28,.043)),
+    ('AUREOLE',   31,2.28,'0b1721','f4943d','100f19','633943','ffce72', (.50,.505,.215)),
+    ('BLUE HOUR', 32,2.20,'06182d','146d93','05131f','6f98b9','cfffff', (.27,.32,.078))]
 
 
 def color(h):
@@ -31,13 +31,12 @@ def cloud(rng,h,w):
 
 
 def plate(i,w):
-    name,space,air,land,sun,rim,(mx,my,mr) = WORLDS[i]
+    _,_,radius,space,air,land,sun,rim,(mx,my,mr) = WORLDS[i]
     sky,atmo,base,rock,edge = map(color,(space,air,land,sun,rim))
     rng = np.random.default_rng(110+i)
     h = w*9//16
     y,x = np.mgrid[:h,:w].astype(np.float32)/h
     x -= w/h/2
-    radius = [2.15,2.42,2.13,2.05,2.32,2.18,2.28,2.2][i]
     depth = y - .52 - radius + np.sqrt(radius**2-x*x)
     noise = cloud(rng,h,w)
     fine = cloud(rng,h,w)
@@ -92,12 +91,12 @@ def plate(i,w):
 def orbit(root, width=1280):
     (root/'images').mkdir()
     scenes,shots = {},[]
-    for i,(name,*_) in enumerate(WORLDS):
+    for i,(name,duration,*_) in enumerate(WORLDS):
         key = f'w{i+1}'
         target = f'images/{key}.png'
         Image.fromarray(plate(i,width)).save(root/target,compress_level=2)
         scenes[key] = {'image':target, 'prompt':f'Illustrated imaginary planet, {name.lower()}, convex horizon, no text.'}
-        shots.append(dict(scene=key,frames=[21,32,25,19,13,12,31,32][i],label=name,ink='dark' if i==3 else 'light',
+        shots.append(dict(scene=key,frames=duration,label=name,ink='dark' if i==3 else 'light',
                           size=86 if i==0 else 74,y=.215 if i==6 else .292))
         if i and i%2:
             shots[-1]['zoom'] = [1.055,1.012]

@@ -1,4 +1,5 @@
 """Camera transforms and type. All dimensions in film.json are resolution-independent."""
+from contextlib import suppress
 from functools import lru_cache
 from pathlib import Path
 import subprocess as sp
@@ -6,8 +7,9 @@ import tempfile
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from project import RATE, digest, image, inventory, local, timeline, tool, write
+from project import CAPTION, RATE, digest, image, inventory, local, timeline, tool, write
 from orbit import pulse
+from quality import audio_hash, check
 
 INK = {'light': (255,246,225), 'dark': (29,22,16)}
 
@@ -79,7 +81,7 @@ def stamp(rgb,mask,s,ink):
     if mask is None:
         return ink
     h,w = rgb.shape[:2]
-    y = round(h*s.get('y',.30))-mask.shape[0]//2
+    y = round(h*s.get('y',CAPTION['y']))-mask.shape[0]//2
     x = (w-mask.shape[1])//2
     bg = rgb[y:y+mask.shape[0],x:x+mask.shape[1]]
     if y<0 or bg.shape[:2] != mask.shape[:2]:
@@ -95,8 +97,8 @@ def frames(root,p,w):
     first_ink = None
     for i,s in enumerate(p['shots']):
         src = image(local(root,p['scenes'][s['scene']]['image']))
-        mask = letters(s['label'],font,s.get('size',78),w)
-        ink = s.get('ink','auto')
+        mask = letters(s['label'],font,s.get('size',CAPTION['size']),w)
+        ink = s.get('ink',CAPTION['ink'])
         if p['loop'] and i==len(p['shots'])-1:
             ink = first_ink
         for j in range(s['frames']):
@@ -136,11 +138,12 @@ def encode(root,p,w,out,tmp):
                  '-x264-params','colorprim=bt709:transfer=bt709:colormatrix=bt709',
                  '-movie_timescale','48000','-movflags','+faststart+write_colr',str(out)])
     proc = sp.Popen(args,stdin=sp.PIPE)
+    starts = dict(zip(t, p['shots']))
     expected = []
     try:
         for n,pic in enumerate(frames(root,p,w)):
-            if n in t:
-                print(f"  {t.index(n)+1}/{len(t)-1}  {p['shots'][t.index(n)]['scene']}",flush=True)
+            if n in starts:
+                print(f"  frame {n}/{t[-1]}  {starts[n]['scene']}",flush=True)
             expected.append(cv.resize(pic,(160,90),interpolation=cv.INTER_AREA))
             proc.stdin.write(memoryview(pic).cast('B'))
         proc.stdin.close()
@@ -149,29 +152,34 @@ def encode(root,p,w,out,tmp):
     except BaseException:
         proc.kill()
         proc.wait()
+        with suppress(OSError):
+            proc.stdin.close()
         raise
     return np.stack(expected)
 
 
 def render(root,p,w,out):
-    from quality import check
     media = inventory(root,p)
     if media['missing']:
         raise ValueError('Missing images: '+', '.join(media['missing']))
     if p.get('font') and not local(root,p['font']).is_file():
         raise ValueError('Missing font file')
-    write(out/'inputs.json',media)
+    if p.get('audio') not in (None,'pulse') and not local(root,p['audio']).is_file():
+        raise ValueError('Missing audio file')
+    # Failed checks should leave the requested output directory ready for a retry.
     with tempfile.TemporaryDirectory(dir=out) as folder:
         tmp = Path(folder)
+        write(tmp/'film.json', p)
         film = tmp/'film.mp4'
         expected = encode(root,p,w,film,tmp)
-        stats = check(film,p,expected,out)
-        stats['project_sha256'] = digest(root/'film.json')
+        stats = check(film,p,expected,tmp)
+        stats['project_sha256'] = digest(tmp/'film.json')
         if p.get('copy_aac'):
-            from quality import audio_hash
             if audio_hash(film)!=audio_hash(local(root,p['audio'])):
                 raise ValueError('Audio stream changed')
             stats['audio_copy_verified'] = True
-        write(out/'checks.json',stats)
-        film.rename(out/'film.mp4')
+        write(tmp/'inputs.json',media)
+        write(tmp/'checks.json',stats)
+        for name in ('film.json','inputs.json','checks.json','cover.jpg','shots.jpg','film.mp4'):
+            (tmp/name).rename(out/name)
     return stats

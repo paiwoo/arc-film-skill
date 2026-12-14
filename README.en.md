@@ -1,6 +1,6 @@
 # Arc Film
 
-[中文](README.md) · [Watch the 8-second demo](examples/orbit.mp4) · [Skill](skills/arc-film/SKILL.md)
+[中文](README.md) · [Watch the 8-second demo](examples/orbit.mp4) · [Latest release](https://github.com/paiwoo/arc-film-skill/releases/latest) · [Skill](skills/arc-film/SKILL.md)
 
 Match a road, a bowl and a roof along one horizon. Cut on a beat, keep a single caption per shot and carry the camera move through the loop.
 
@@ -8,7 +8,7 @@ Match a road, a bowl and a roof along one horizon. Cut on a beat, keep a single 
 
 ## Try the film
 
-Use Python 3.10+, FFmpeg with libx264 and ebur128, and ffprobe on PATH. Run from the repository root in a fresh Python environment.
+Use Python 3.10+, FFmpeg with libx264, ebur128 and `-fps_mode` (5.1 or later recommended), and ffprobe on PATH. Run from the repository root in a fresh Python environment.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -18,7 +18,7 @@ python skills/arc-film/scripts/arc.py demo work/orbit
 
 Open `work/orbit/preview/film.mp4`. Orbit generates eight imaginary planets and a small score locally. No account, hosted model or media download is required. Use a fresh directory for each export.
 
-An agent can read `skills/arc-film/SKILL.md` directly. You can also copy the entire `arc-film` folder to a compatible skills directory. Ask it to run Orbit first and propose a storyboard for your subject before spending money.
+An agent can read `skills/arc-film/SKILL.md` directly. You can also copy the entire `arc-film` folder to a compatible skills directory. With the standalone package, run `scripts/arc.py` from that folder and keep your projects elsewhere. Ask the agent to run Orbit first and propose a storyboard for your subject before spending money.
 
 ## Bring your own stills
 

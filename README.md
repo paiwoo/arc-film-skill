@@ -1,6 +1,6 @@
 # Arc Film · 圆弧快切短片
 
-[English](README.en.md) · [看 8 秒样片《夜航》](examples/orbit.mp4) · [制作教程](docs/guide.md) · [八镜模型对照](skills/arc-film/references/trials.md)
+[English](README.en.md) · [看 8 秒样片《夜航》](examples/orbit.mp4) · [下载最新版本](https://github.com/paiwoo/arc-film-skill/releases/latest) · [制作教程](docs/guide.md) · [八镜模型对照](skills/arc-film/references/trials.md)
 
 一只陶碗的边、一段弯路、一座屋顶，可以在同一条弧线上接起来。给每个画面留一个名字，跟着音乐换镜头，最后回到开场。
 
@@ -14,11 +14,11 @@
 
 > 读取 `skills/arc-film/SKILL.md`，检查本地环境。先在新目录里跑一遍《夜航》，把视频和分镜图给我看。然后以「一间陶器店」为主题，选几个具有自然弧线的细节，列出分镜和预计费用。先不上传素材，也不调用付费模型。
 
-想让 Agent 以后自己识别这类任务，可以将整个 [`skills/arc-film`](skills/arc-film) 文件夹放进它支持的技能目录。也可以直接按路径读取。
+第一次用，下载 `arc-film-skill-版本号.zip`，解压后按上面的话运行。只想安装技能，下载 `arc-film-版本号.zip`，把解压出的整个 `arc-film` 文件夹放进 Agent 支持的技能目录。更新前把作品留在技能目录外，保留旧版本，确认新示例能跑通再切换。
 
 ## 自己跑一遍
 
-需要 Python 3.10+、带 `libx264` 和 `ebur128` 的 FFmpeg，以及 ffprobe。把两个可执行文件加入 PATH。建议在独立的 Python 环境安装依赖。从仓库根目录运行以下命令。
+需要 Python 3.10+、支持 `libx264`、`ebur128` 和 `-fps_mode` 的 FFmpeg（建议 5.1 或更新版本），以及 ffprobe。把两个可执行文件加入 PATH。建议在独立的 Python 环境安装依赖。从仓库根目录运行以下命令。
 
 ```sh
 python -m pip install -r requirements.txt
@@ -26,7 +26,7 @@ python skills/arc-film/scripts/arc.py doctor
 python skills/arc-film/scripts/arc.py demo work/orbit
 ```
 
-打开 `work/orbit/preview/film.mp4`。同目录有封面、分镜拼图、输入记录和验收结果。重跑时换个空目录，原来的成片会保留。
+打开 `work/orbit/preview/film.mp4`。同目录有封面、分镜拼图、当版剪辑表、输入记录和验收结果。重跑时换个空目录，原来的成片会保留。只下载了技能包时，从 `arc-film` 目录运行，把命令里的 `skills/arc-film/scripts/arc.py` 换成 `scripts/arc.py`。
 
 ## 做自己的片子
 

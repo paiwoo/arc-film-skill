@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 RATE = 48000
+CAPTION = {'size': 78, 'y': .30, 'ink': 'auto'}
 
 
 def read(path):
@@ -76,22 +77,26 @@ def number(x, low, high, field):
 
 
 def validate(p):
-    if p.get('version') != 1 or type(p.get('fps')) is not int or p['fps'] not in (24, 25, 30, 50, 60):
+    if not isinstance(p, dict) or type(p.get('version')) is not int or p['version'] != 1:
+        raise ValueError('film.json must be a version 1 object')
+    if type(p.get('fps')) is not int or p['fps'] not in (24, 25, 30, 50, 60):
         raise ValueError('Expected version 1 and integer fps of 24, 25, 30, 50 or 60')
+    if type(p.get('copy_aac',False)) is not bool:
+        raise ValueError('copy_aac must be true or false')
     scenes, cuts = p['scenes'], p['shots']
     if not isinstance(scenes, dict) or not isinstance(cuts, list) or not cuts or type(p['loop']) is not bool:
         raise ValueError('Provide scenes, at least one shot and a boolean loop')
     for key, scene in scenes.items():
-        if not re.fullmatch('[a-z0-9][a-z0-9_-]{0,62}', key) or not isinstance(scene.get('image'), str):
+        if not isinstance(scene,dict) or not re.fullmatch('[a-z0-9][a-z0-9_-]{0,62}', key) or not isinstance(scene.get('image'), str):
             raise ValueError(f'Bad scene id or missing image: {key}')
     for i, s in enumerate(cuts, 1):
-        if s['scene'] not in scenes or type(s['frames']) is not int or s['frames'] < 2:
+        if not isinstance(s,dict) or s.get('scene') not in scenes or type(s.get('frames')) is not int or s['frames'] < 2:
             raise ValueError(f'Shot {i} needs an existing scene and at least 2 whole frames')
-        if not isinstance(s['label'], str) or any(c in s['label'] for c in '\r\n\t'):
+        if not isinstance(s.get('label'), str) or any(c in s['label'] for c in '\r\n\t'):
             raise ValueError(f'Shot {i} needs a single-line label (or empty string)')
-        number(s.get('y', .30), .07, .93, 'y')
-        number(s.get('size', 78), 24, 160, 'size')
-        if s.get('ink', 'auto') not in ('dark', 'light', 'auto'):
+        number(s.get('y', CAPTION['y']), .07, .93, 'y')
+        number(s.get('size', CAPTION['size']), 24, 160, 'size')
+        if s.get('ink', CAPTION['ink']) not in ('dark', 'light', 'auto'):
             raise ValueError('ink must be dark, light or auto')
         if s.get('effect') not in (None, 'dawn'):
             raise ValueError('Only the optional dawn exposure effect is supported')
@@ -107,7 +112,8 @@ def validate(p):
             for z in [z0, z1]:
                 number(z, 1, 5, 'zoom')
     if p['loop']:
-        if len(cuts) < 3 or any(cuts[0].get(k) != cuts[-1].get(k) for k in ('scene','label','size','y','ink')):
+        defaults = {'scene':None,'label':None,**CAPTION}
+        if len(cuts) < 3 or any(cuts[0].get(k,v) != cuts[-1].get(k,v) for k,v in defaults.items()):
             raise ValueError('A loop needs matching first and last scenes and captions with another shot between')
         if any(s.get('effect') or 'zoom' in s for s in [cuts[0],cuts[-1]]):
             raise ValueError('Loop ends use the continuous default camera or two explicit views')
@@ -160,20 +166,31 @@ def arc(rgb):
                           or good.mean()<.65 or np.median(residual[good])>.019)}
 
 
-def inventory(root, p, price=0.):
-    number(price, 0, 100000, 'price')
+def inventory(root, p, price=None):
+    if price is not None:
+        number(price, 0, 100000, 'price')
     used = list(dict.fromkeys(s['scene'] for s in p['shots']))
     records = {}
+    sources = {}
+    warnings = []
     for key in used:
         scene = p['scenes'][key]
         path = local(root,scene['image'])
-        info = dict(file=scene['image'], prompt=scene.get('prompt',''), ready=path.is_file())
-        if path.is_file():
-            rgb = image(path)
-            info.update(sha256=digest(path), size=list(rgb.shape[1::-1]), arc=arc(rgb))
+        prompt = scene.get('prompt','')
+        if path in sources:
+            original = sources[path]
+            info = dict(records[original], prompt=prompt, shared_with=original)
+            if records[original]['prompt'] != prompt:
+                warnings.append(f'{key} and {original} share an image but have different prompts.')
+        else:
+            sources[path] = key
+            info = dict(file=scene['image'], prompt=prompt, ready=path.is_file())
+            if info['ready']:
+                rgb = image(path)
+                info.update(sha256=digest(path), size=list(rgb.shape[1::-1]), arc=arc(rgb))
         records[key]=info
-    missing = [k for k,v in records.items() if not v['ready']]
+    missing = [k for k in sources.values() if not records[k]['ready']]
     t = timeline(p)
     return {'version':1, 'frames':t[-1], 'seconds':t[-1]/p['fps'], 'cut_frames':t[1:-1],
-            'missing':missing,'estimated_usd_one_try':round(len(missing)*price,6) if price else None,
-            'assets':records}
+            'missing':missing,'estimated_usd_one_try':round(len(missing)*price,6) if price is not None else None,
+            'warnings':warnings,'assets':records}

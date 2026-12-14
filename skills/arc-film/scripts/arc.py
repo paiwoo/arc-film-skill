@@ -18,7 +18,7 @@ from project import ASSETS, ff, inventory, load, new_dir, read, timeline, tool, 
 from quality import check, onsets, pcm
 from render import render
 
-VERSION = '0.1.0'
+VERSION = (ASSETS.parent / 'VERSION').read_text(encoding='ascii').strip()
 
 
 def cli():
@@ -36,7 +36,7 @@ def cli():
     init=project('init','Set up a new storyboard in an empty directory')
     init.add_argument('--template',choices=['city','theme'],default='city')
     plan=project('plan','Print missing inputs, budget, prompts, cuts and arc estimates')
-    plan.add_argument('--unit-usd',type=float,default=0.)
+    plan.add_argument('--unit-usd',type=float)
     draw=project('render','Encode from stills and check the actual MP4')
     width(draw)
     draw.add_argument('--out',type=Path,required=True,help='New or empty directory')
@@ -62,6 +62,8 @@ def main():
             print(sp.check_output([tool(name),'-version']).splitlines()[0].decode(errors='replace'))
         if b'libx264 ' not in ff('-encoders') or b'ebur128 ' not in ff('-filters'):
             raise ValueError('FFmpeg must include libx264 and ebur128')
+        if b'-fps_mode' not in ff('-h','full'):
+            raise ValueError('FFmpeg needs -fps_mode for frame verification. Use FFmpeg 5.1 or newer.')
         print('Offline tools available.')
         return
     if cmd=='compare':

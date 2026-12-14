@@ -5,7 +5,7 @@ description: Plan, render and review short horizon-arc match-cut films from loca
 
 # Arc Film
 
-Use the language of the request. Resolve `scripts/arc.py` relative to this file. The commands below assume the skill folder as the working directory. Pass absolute paths for user projects elsewhere. Keep projects and private assets outside the skill folder. Work locally unless the user explicitly requests a network action.
+Use the language of the request. Resolve `scripts/arc.py` relative to this file. The commands below assume the skill folder as the working directory. Pass absolute paths for user projects elsewhere. Keep projects and private assets outside the skill folder. Work locally unless the user explicitly requests a network action. The runtime needs Python 3.10+, the packages in `requirements.txt`, FFmpeg with libx264, ebur128 and `-fps_mode`, and ffprobe.
 
 ## Pick the shortest path
 
